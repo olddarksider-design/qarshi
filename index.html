@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07101d">
+<title>QARSHI CITY — Sklad Pro</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060e1a;
+  --panel:rgba(16,28,46,.66);
+  --panel-strong:rgba(20,35,57,.86);
+  --line:rgba(255,255,255,.10);
+  --line2:rgba(255,255,255,.20);
+  --text:#f1f6ff;
+  --muted:#96a8c0;
+  --amber:#f5b841;
+  --cyan:#4fd6e8;
+  --green:#47d9a0;
+  --red:#ff6b7b;
+  --blue:#5ea1ff;
+  --purple:#b985ff;
+  --radius:18px;
+  --shadow:0 24px 80px rgba(0,0,0,.45);
+  --blur:blur(22px) saturate(140%);
+  --sidebar:272px;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);background:var(--bg);overflow-x:hidden}
+
+/* Animated Aurora Background */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:linear-gradient(145deg,#050c17 0%,#0d192b 52%,#07111f 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.48;animation:floatOrb 16s ease-in-out infinite alternate}
+.orb.a{width:520px;height:520px;left:-120px;top:-110px;background:radial-gradient(circle,#1b9aaa,transparent 70%)}
+.orb.b{width:560px;height:560px;right:-150px;bottom:-140px;background:radial-gradient(circle,#d98a1c,transparent 70%);animation-delay:-5s}
+.orb.c{width:380px;height:380px;left:45%;top:38%;background:radial-gradient(circle,#4d6dff,transparent 72%);opacity:.24;animation-delay:-9s}
+@keyframes floatOrb{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(28px,-24px) scale(1.08)}
+  100%{transform:translate(-22px,26px) scale(.96)}
+}
+
+button,input,select,textarea,a{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:12px} .tiny{font-size:11px}
+.text-amber{color:var(--amber)} .text-cyan{color:var(--cyan)} .text-green{color:var(--green)} .text-red{color:var(--red)} .text-blue{color:var(--blue)}
+
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line2);border-radius:99px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04);backdrop-filter:blur(12px);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);display:inline-block;animation:pulseDot 2.2s infinite}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+
+.btn{border:1px solid var(--line2);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.06);color:var(--text);font-weight:650;transition:.22s cubic-bezier(.2,.8,.2,1);display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;backdrop-filter:blur(12px)}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.13);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,#f6be48,#c97a14);color:#171107;border-color:transparent;box-shadow:0 8px 24px rgba(234,167,46,.28)}
+.btn.cyan{background:rgba(79,214,232,.16);border-color:rgba(79,214,232,.38);color:#a4f3fd}
+.btn.danger{background:rgba(255,107,123,.15);border-color:rgba(255,107,123,.38);color:#ffa4ae}
+.btn.success{background:rgba(71,217,160,.16);border-color:rgba(71,217,160,.38);color:#97f3ce}
+.btn.blue{background:rgba(94,161,255,.16);border-color:rgba(94,161,255,.38);color:#b2d1ff}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.icon{width:38px;height:38px;padding:0}
+
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;color:#b2c2d6;font-weight:650}
+.control{width:100%;min-height:42px;padding:9px 12px;border-radius:11px;border:1px solid var(--line2);background:rgba(4,12,24,.55);color:var(--text);transition:.2s}
+.control:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(79,214,232,.16)}
+select.control option{background:#122036;color:#fff}
+textarea.control{resize:vertical;min-height:76px}
+
+.grid{display:grid;gap:15px}
+.grid.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);backdrop-filter:var(--blur);box-shadow:var(--shadow);transition:.25s ease}
+.card:hover{border-color:rgba(255,255,255,.2)}
+.card.pad{padding:19px}
+
+.kpi{padding:19px;min-height:126px;cursor:pointer;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(255,255,255,.12),transparent 60%);opacity:0;transition:.25s}
+.kpi:hover{transform:translateY(-4px);border-color:rgba(245,184,65,.42)}
+.kpi:hover::after{opacity:1}
+.kpi-top{display:flex;justify-content:space-between;align-items:center}
+.kpi-value{font-size:26px;font-weight:850;margin-top:11px;letter-spacing:-.02em}
+
+.sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:var(--sidebar);padding:18px 13px;background:rgba(7,16,29,.76);border-right:1px solid var(--line);backdrop-filter:blur(26px);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 20px}
+.brand-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#fbd06b,#b76812);color:#171006;font-weight:950;font-size:18px;box-shadow:0 10px 25px rgba(245,184,65,.28)}
+.nav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:2px 0;color:#b0c0d4;background:transparent;border:1px solid transparent;border-radius:12px;text-align:left;font-weight:650;font-size:13px;transition:.2s}
+.nav-btn:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(3px)}
+.nav-btn.active{background:linear-gradient(100deg,rgba(245,184,65,.22),rgba(79,214,232,.11));border-color:rgba(245,184,65,.28);color:#fff}
+.nav-count{background:var(--amber);color:#171006;font-size:10px;font-weight:850;padding:2px 7px;border-radius:99px}
+.sidebar-bottom{margin-top:auto}
+.profile{display:flex;align-items:center;gap:10px;padding:11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3b6b94,#182d47);font-size:13px;font-weight:800}
+
+.main{margin-left:var(--sidebar);min-height:100vh;padding:22px 26px 56px;max-width:1800px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:rgba(15,27,45,.58);border:1px solid var(--line);backdrop-filter:var(--blur)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clock{font-size:12px;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.04)}
+
+.section{display:none}
+.section.active{display:block;animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:4px 0 16px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar .control{min-width:140px;width:auto}
+
+.dashboard-lower{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}
+.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick-action{padding:14px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left;color:var(--text);display:flex;flex-direction:column;gap:4px;transition:.2s}
+.quick-action:hover{background:rgba(255,255,255,.1);transform:translateY(-2px);border-color:var(--line2)}
+
+.mat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.mat-mini{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);backdrop-filter:blur(14px);cursor:pointer;transition:.22s}
+.mat-mini:hover{transform:translateY(-3px);border-color:rgba(79,214,232,.42);background:rgba(79,214,232,.07)}
+
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(4,12,24,.32)}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px}
+th{color:#b0c0d4;font-weight:700;background:rgba(255,255,255,.04)}
+tbody tr{transition:.16s}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+
+.material-cell{display:flex;align-items:center;gap:10px}
+.thumb{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid var(--line);display:grid;place-items:center}
+.mini-stat{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.mini-stat:last-child{border:0}
+
+.price-box{padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(71,217,160,.14),rgba(79,214,232,.09));border:1px solid rgba(71,217,160,.35);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.price-box .sum-val{font-size:22px;font-weight:850;color:#97f3ce}
+
+.login-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(5,12,23,.72);backdrop-filter:blur(24px)}
+.login-card{width:min(420px,100%);padding:34px;border-radius:26px;background:var(--panel-strong);border:1px solid var(--line2);box-shadow:var(--shadow);animation:pageIn .4s ease}
+.login-logo{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#fbd06b,#b76812);color:#171006;font-size:24px;font-weight:950;margin-bottom:20px}
+.login-error{color:#ffa4ae;font-size:12px;min-height:18px;margin:2px 0 12px}
+
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(2,7,14,.68);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.modal{width:min(780px,100%);max-height:92vh;overflow:auto;border-radius:22px;background:var(--panel-strong);border:1px solid var(--line2);backdrop-filter:blur(26px);box-shadow:var(--shadow);animation:pageIn .24s ease}
+.modal-head,.modal-foot{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line)}
+.modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;gap:8px}
+.modal-body{padding:20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.form-grid .full{grid-column:1/-1}
+
+.toast-area{position:fixed;right:20px;top:18px;z-index:120;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 40px))}
+.toast{padding:12px 15px;border-radius:13px;background:rgba(16,30,49,.92);backdrop-filter:blur(18px);border:1px solid var(--line2);font-size:12px;box-shadow:var(--shadow);animation:pageIn .25s ease}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;font-size:10px;font-weight:800;white-space:nowrap}
+.badge.low{background:rgba(255,107,123,.16);color:#ffa4ae}
+.badge.ok{background:rgba(71,217,160,.16);color:#8ef0c5}
+.badge.pending{background:rgba(245,184,65,.18);color:#fbd074}
+.badge.blue{background:rgba(94,161,255,.18);color:#a6c8ff}
+.badge.purple{background:rgba(185,133,255,.18);color:#d8b8ff}
+
+.history-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.history-kpi{padding:12px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.mobile-menu{display:none}
+
+@media(max-width:1100px){.grid.kpis{grid-template-columns:repeat(2,1fr)}.dashboard-lower{grid-template-columns:1fr}.history-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{transform:translateX(-105%)}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0;padding:15px}.mobile-menu{display:inline-flex}.clock{display:none}.form-grid,.action-grid,.history-kpis{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+
+/* ===== PRO QO'SHIMCHALAR: animatsiya, statistika, hisobot ===== */
+.stagger>*{animation:riseIn .65s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.07s}.stagger>*:nth-child(3){animation-delay:.14s}.stagger>*:nth-child(4){animation-delay:.21s}
+.stagger>*:nth-child(5){animation-delay:.28s}.stagger>*:nth-child(6){animation-delay:.35s}.stagger>*:nth-child(n+7){animation-delay:.42s}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px) scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.10),transparent 62%)}
+.card:hover::before{opacity:1}
+.brand-mark{animation:glowPulse 3.4s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{box-shadow:0 10px 25px rgba(245,184,65,.28)}50%{box-shadow:0 10px 42px rgba(245,184,65,.62)}}
+.nav-btn.active{box-shadow:inset 3px 0 0 var(--amber),0 8px 24px rgba(0,0,0,.25)}
+.sec-title{display:flex;align-items:center;gap:10px}
+.sec-title h2{margin:0;background:linear-gradient(90deg,#fff,#a4f3fd 60%,#f5b841);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{padding:8px 15px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);font-weight:650;font-size:12px;backdrop-filter:blur(10px);transition:.25s cubic-bezier(.2,.8,.2,1)}
+.chip:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.chip.on{background:linear-gradient(135deg,#f6be48,#c97a14);color:#171107;border-color:transparent;transform:scale(1.06);box-shadow:0 8px 22px rgba(234,167,46,.35)}
+.bar-row{display:grid;grid-template-columns:minmax(110px,170px) 1fr minmax(100px,140px);gap:12px;align-items:center;margin:11px 0;font-size:12px}
+.bar-track{display:flex;flex-direction:column;gap:4px}
+.bar{height:7px;border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.b-in{background:linear-gradient(90deg,#47d9a0,#4fd6e8);box-shadow:0 0 12px rgba(71,217,160,.5)}
+.b-out{background:linear-gradient(90deg,#f5b841,#ff6b7b);box-shadow:0 0 12px rgba(245,184,65,.45)}
+.draw{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fadein{animation:fadeIn 1.6s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.donut-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.donut-wrap>div:last-child{flex:1;min-width:150px}
+.donut{width:176px;height:176px;border-radius:50%;position:relative;animation:spinIn 1.3s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 50px rgba(79,214,232,.14)}
+.donut::after{content:"";position:absolute;inset:27px;border-radius:50%;background:#0b172a}
+.donut>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:1;font-size:12px;gap:2px}
+@keyframes spinIn{from{transform:rotate(-140deg) scale(.55);opacity:0}to{transform:none;opacity:1}}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:6px}
+.tfoot-row td{font-weight:800;background:rgba(255,255,255,.06)}
+.stock-meter{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.stock-meter i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:760px){.bar-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="aurora"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<datalist id="unitList">
+  <option value="kg"><option value="tonna"><option value="kub (m³)"><option value="metr (m)">
+  <option value="qop"><option value="dona"><option value="litr"><option value="m²"><option value="pachka"><option value="rulon"><option value="komplekt">
+</datalist>
+<datalist id="catList"><option value="Qurilish"><option value="Metall"><option value="Elektr"><option value="Devor"><option value="Santexnika"><option value="Bo‘yoq"><option value="Asbob"><option value="Boshqa"></datalist>
+<datalist id="respList">
+  <option value="Ichki sklad javobgari"><option value="Tashqi sklad javobgari">
+</datalist>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">QC</div>
+    <h1 style="margin:0 0 6px">QARSHI CITY</h1>
+    <p class="small muted" style="margin:0 0 20px">Sklad, Prarab zayavka, Sheets Sync va kunlik Excel</p>
+    <form id="loginForm">
+      <div class="field" style="margin-bottom:13px"><label for="loginUser">LOGIN</label><input class="control" id="loginUser" autocomplete="username"></div>
+      <div class="field" style="margin-bottom:13px"><label for="loginPass">PAROL</label><input class="control" id="loginPass" type="password" autocomplete="current-password"></div>
+      <div class="login-error" id="loginError"></div>
+      <button class="btn primary" style="width:100%;height:45px" type="submit">Tizimga kirish →</button>
+    </form>
+  </div>
+</div>
+
+<div class="app-shell hidden" id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">QC</div><div><div style="font-size:14px;font-weight:850">QARSHI CITY</div><div class="tiny muted">SKLAD PRO · BLUR UI</div></div></div>
+    <button class="nav-btn active" data-page="dashboard"><span>▦ Bosh sahifa</span></button>
+    <button class="nav-btn" data-page="inventory"><span>▤ Baza / Qoldiq</span></button>
+    <button class="nav-btn" data-page="incoming"><span>↙ Kirim</span></button>
+    <button class="nav-btn" data-page="outgoing"><span>↗ Chiqim</span></button>
+    <button class="nav-btn" data-page="inreport"><span>📥 Kirim hisoboti</span></button>
+    <button class="nav-btn" data-page="outreport"><span>📤 Chiqim hisoboti</span></button>
+    <button class="nav-btn" data-page="stats"><span>📈 Statistika / Materiallar</span></button>
+    <button class="nav-btn" data-page="prarab"><span>👷 Prarab zayavka</span><span class="nav-count hidden" id="prarabCountBadge">0</span></button>
+    <button class="nav-btn" data-page="history"><span>◷ Tarix / Istoriya</span></button>
+    <button class="nav-btn" data-page="audit"><span>⌁ Audit log</span></button>
+    <button class="nav-btn" data-page="backup"><span>⇅ Zaxira / Excel</span></button>
+    <div class="sidebar-bottom">
+      <button class="btn success" id="saveExcelBtn" style="width:100%;margin-bottom:8px">📊 Excelga saqlash (Kunlik)</button>
+      <div class="tiny muted" id="lastExcelInfo" style="text-align:center;margin-bottom:10px">Oxirgi Excel: hali yo‘q</div>
+      <div class="profile"><div class="avatar">AD</div><div style="flex:1"><div style="font-size:12px;font-weight:800">Administrator</div><div class="tiny muted">Boshqaruv huquqi</div></div><span class="dot"></span></div>
+      <button class="nav-btn" id="logoutBtn" style="margin-top:8px;color:#ffa4ae"><span>⇥ Tizimdan chiqish</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:11px">
+        <button class="btn icon mobile-menu" id="mobileMenu">☰</button>
+        <div><h1 id="pageTitle" style="margin:0;font-size:23px">Bosh sahifa</h1><p id="pageSubtitle" class="small muted" style="margin:3px 0 0">QARSHI CITY qurilish obyekti ombor nazorati</p></div>
+      </div>
+      <div class="top-actions">
+        <div class="pill" id="syncBadge"><span class="dot"></span>Sync kutilmoqda</div>
+        <div class="pill" id="sheetsBadge">Sheets: tayyorlanmagan</div>
+        <div class="clock" id="liveClock">--:--:--</div>
+        <button class="btn cyan sm" id="headerPrarab">👷 Zayavka</button>
+        <button class="btn primary sm" id="headerIncoming">＋ Kirim</button>
+      </div>
+    </header>
+
+    <section class="section active" id="page-dashboard">
+      <div class="grid kpis stagger">
+        <article class="card kpi" data-kpi="low"><div class="kpi-top"><span class="small muted">Kam qolgan materiallar</span><span>⚠️</span></div><div class="kpi-value text-red" id="kpiLow">0</div></article>
+        <article class="card kpi" data-kpi="all"><div class="kpi-top"><span class="small muted">Materiallar (Jami baza)</span><span>▤</span></div><div class="kpi-value" id="kpiAll">0</div></article>
+        <article class="card kpi" data-kpi="value"><div class="kpi-top"><span class="small muted">Ombor umumiy qiymati</span><span>💰</span></div><div class="kpi-value text-green" id="kpiValue" style="font-size:20px">0 so‘m</div></article>
+        <article class="card kpi" data-kpi="prarab"><div class="kpi-top"><span class="small muted">Kutilayotgan zayavkalar</span><span>👷</span></div><div class="kpi-value text-amber" id="kpiPrarab">0</div></article>
+      </div>
+
+      <div class="mat-cards stagger" id="materialMenuCards"></div>
+
+      <div class="dashboard-lower">
+        <div class="card pad"><h3 style="margin:0 0 12px">Oxirgi amallar</h3><div id="recentActions"></div></div>
+        <div class="card pad">
+          <h3 style="margin:0 0 12px">Tezkor amallar</h3>
+          <div class="action-grid">
+            <button class="quick-action" data-action="incoming"><span class="text-green">↙</span><strong>Yangi kirim</strong><span class="tiny muted">Narx va summa bilan</span></button>
+            <button class="quick-action" data-action="outgoing"><span class="text-amber">↗</span><strong>Yangi chiqim</strong><span class="tiny muted">Kim oldi / javobgar</span></button>
+            <button class="quick-action" data-action="prarab"><span class="text-cyan">👷</span><strong>Prarab zayavka</strong><span class="tiny muted">Ustalar so‘rovi</span></button>
+            <button class="quick-action" data-action="material"><span class="text-blue">＋</span><strong>Yangi material</strong><span class="tiny muted">Ichki / Tashqi sklad</span></button>
+          </div>
+          <div style="margin-top:15px">
+            <div class="mini-stat"><span class="muted">Bugungi kirim summasi</span><strong class="text-green" id="todayInSum">0 so‘m</strong></div>
+            <div class="mini-stat"><span class="muted">Bugungi chiqim summasi</span><strong class="text-amber" id="todayOutSum">0 so‘m</strong></div>
+            <div class="mini-stat"><span class="muted">Excelda saqlangan kunlar</span><strong class="text-cyan" id="excelDaysCount">0 kun</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="page-inventory">
+      <div class="section-head"><div><h2 style="margin:0">Materiallar bazasi (Ichki / Tashqi sklad)</h2></div><button class="btn primary" id="addMaterialBtn">＋ Yangi material</button></div>
+      <div class="card pad">
+        <div class="toolbar" style="margin-bottom:14px">
+          <input class="control" id="inventorySearch" placeholder="Material yoki javobgar qidirish..." style="flex:1;min-width:190px">
+          <select class="control" id="zoneFilter"><option value="">Barcha hududlar</option><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select>
+          <select class="control" id="categoryFilter"><option value="">Barcha kategoriyalar</option></select>
+          <select class="control" id="stockFilter"><option value="all">Barchasi</option><option value="low">Kam qolgan</option><option value="healthy">Yetarli</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Material</th><th>Hudud / Javobgar</th><th>Qoldiq & Birlik</th><th>1 birlik narxi</th><th>Jami summa</th><th>Holat</th><th>Amallar</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-incoming">
+      <div class="card pad" style="max-width:900px">
+        <h2 style="margin:0 0 14px">↙ Material kirimi</h2>
+        <form id="incomingForm" class="form-grid">
+          <div class="field"><label>Material *</label><select class="control" name="materialId" id="inMaterial" required></select></div>
+          <div class="field full hidden" id="newMatFields"><div class="price-box" style="display:block;background:linear-gradient(135deg,rgba(94,161,255,.14),rgba(185,133,255,.09));border-color:rgba(94,161,255,.38)">
+            <div class="tiny muted" style="margin-bottom:10px">YANGI MAHSULOT — kirimdan keyin avtomatik bazaga va qoldiqqa saqlanadi</div>
+            <div class="form-grid">
+              <div class="field full"><label>Mahsulot nomi *</label><input class="control" name="newName" id="newMatName" placeholder="Masalan: Kafel 30x30"></div>
+              <div class="field"><label>Kategoriya</label><input class="control" name="newCategory" list="catList" placeholder="Qurilish"></div>
+              <div class="field"><label>Minimal zaxira (ogohlantirish uchun)</label><input class="control" name="newMin" type="text" placeholder="0"></div>
+            </div></div></div>
+          <div class="field"><label>Miqdor *</label><input class="control" name="qty" id="inQty" type="text" required placeholder="Masalan: 500 kg yoki 12 kub"></div>
+          <div class="field"><label>O‘lchov / og‘irlik birligi</label><input class="control" name="unit" id="inUnit" list="unitList"></div>
+          <div class="field"><label>1 birlik narxi (so‘m)</label><input class="control" name="price" id="inPrice" type="number" min="0" step="any"></div>
+          <div class="field full"><div class="price-box"><div><div class="tiny muted">AVTOMATIK HISOB (KIRIM SUMMASI)</div><div class="small" id="inCalcDetail">0 × 0 so‘m</div></div><div class="sum-val" id="inCalcTotal">0 so‘m</div></div></div>
+          <div class="field"><label>Hudud (Sklad) *</label><select class="control" name="zone" id="inZone"><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select></div>
+          <div class="field"><label>Javobgar shaxs (Ism) *</label><input class="control" name="responsible" id="inResp" list="respList" required></div>
+          <div class="field"><label>Kimdan keldi *</label><input class="control" name="person" required></div>
+          <div class="field"><label>Nakladnoy / Hujjat</label><input class="control" name="document"></div>
+          <div class="field"><label>Sana</label><input class="control" name="date" type="datetime-local" id="inDate"></div>
+          <div class="field"><label>Izoh</label><input class="control" name="note"></div>
+          <div class="field full"><button class="btn success" type="submit" style="height:44px">↙ Kirimni saqlash</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="page-outgoing">
+      <div class="card pad" style="max-width:900px">
+        <h2 style="margin:0 0 14px">↗ Material chiqimi</h2>
+        <form id="outgoingForm" class="form-grid">
+          <div class="field"><label>Material *</label><select class="control" name="materialId" id="outMaterial" required></select><div class="tiny muted" id="outStockHint">Qoldiq: —</div></div>
+          <div class="field"><label>Miqdor *</label><input class="control" name="qty" id="outQty" type="text" required></div>
+          <div class="field"><label>O‘lchov / og‘irlik birligi</label><input class="control" name="unit" id="outUnit" list="unitList"></div>
+          <div class="field"><label>1 birlik narxi (so‘m)</label><input class="control" name="price" id="outPrice" type="number" min="0" step="any"></div>
+          <div class="field full"><div class="price-box" style="background:linear-gradient(135deg,rgba(245,184,65,.14),rgba(255,107,123,.09));border-color:rgba(245,184,65,.35)"><div><div class="tiny muted">AVTOMATIK HISOB (CHIQIM SUMMASI)</div><div class="small" id="outCalcDetail">0 × 0 so‘m</div></div><div class="sum-val" style="color:#fbd074" id="outCalcTotal">0 so‘m</div></div></div>
+          <div class="field"><label>Hudud (Sklad) *</label><select class="control" name="zone" id="outZone"><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select></div>
+          <div class="field"><label>Javobgar shaxs (Ism) *</label><input class="control" name="responsible" id="outResp" list="respList" required></div>
+          <div class="field"><label>Kim oldi *</label><input class="control" name="person" required></div>
+          <div class="field"><label>Blok / etaj / joy</label><input class="control" name="location"></div>
+          <div class="field"><label>Sana</label><input class="control" name="date" type="datetime-local" id="outDate"></div>
+          <div class="field"><label>Izoh</label><input class="control" name="note"></div>
+          <div class="field full"><button class="btn primary" type="submit" style="height:44px">↗ Chiqimni saqlash</button></div>
+        </form>
+      </div>
+    </section>
+
+    
+    <section class="section" id="page-inreport">
+      <div class="section-head">
+        <div class="sec-title"><h2>📥 Kirim hisoboti</h2></div>
+        <div class="toolbar"><button class="btn success" id="rep-in-xl">📊 Excel (alohida varaq)</button><button class="btn" id="rep-in-csv">CSV</button></div>
+      </div>
+      <div class="grid kpis stagger" id="inKpis"></div>
+      <div class="card pad" style="margin-top:16px">
+        <div class="toolbar" style="margin-bottom:14px">
+          <input class="control" id="rep-in-q" placeholder="Material, shaxs yoki hujjat qidirish..." style="flex:1;min-width:190px">
+          <select class="control" id="rep-in-mat"><option value="">Barcha materiallar</option></select>
+          <select class="control" id="rep-in-range"><option value="day">1 kunlik</option><option value="week">1 haftalik</option><option value="month">1 oylik</option><option value="year">1 yillik</option><option value="all" selected>Barchasi</option></select>
+          <select class="control" id="rep-in-zone"><option value="">Barcha hududlar</option><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Material</th><th>Miqdor</th><th>1 birlik narxi</th><th>Summa</th><th>Kimdan</th><th>Hudud / Javobgar</th><th>Hujjat</th></tr></thead><tbody id="inRepBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-outreport">
+      <div class="section-head">
+        <div class="sec-title"><h2>📤 Chiqim hisoboti</h2></div>
+        <div class="toolbar"><button class="btn success" id="rep-out-xl">📊 Excel (alohida varaq)</button><button class="btn" id="rep-out-csv">CSV</button></div>
+      </div>
+      <div class="grid kpis stagger" id="outKpis"></div>
+      <div class="card pad" style="margin-top:16px">
+        <div class="toolbar" style="margin-bottom:14px">
+          <input class="control" id="rep-out-q" placeholder="Material, shaxs yoki hujjat qidirish..." style="flex:1;min-width:190px">
+          <select class="control" id="rep-out-mat"><option value="">Barcha materiallar</option></select>
+          <select class="control" id="rep-out-range"><option value="day">1 kunlik</option><option value="week">1 haftalik</option><option value="month">1 oylik</option><option value="year">1 yillik</option><option value="all" selected>Barchasi</option></select>
+          <select class="control" id="rep-out-zone"><option value="">Barcha hududlar</option><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Material</th><th>Miqdor</th><th>1 birlik narxi</th><th>Summa</th><th>Kim oldi</th><th>Hudud / Javobgar</th><th>Joy / Blok</th></tr></thead><tbody id="outRepBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-stats">
+      <div class="section-head">
+        <div class="sec-title"><h2>📈 Statistika va material menyulari</h2></div>
+        <div class="toolbar"><select class="control" id="stRange"><option value="week">1 haftalik</option><option value="month" selected>1 oylik</option><option value="year">1 yillik</option><option value="all">Barchasi</option></select><button class="btn success" id="stXl">📊 Excelga yuklash</button></div>
+      </div>
+      <div class="grid kpis stagger" id="stKpis"></div>
+      <div class="dashboard-lower">
+        <div class="card pad"><h3 style="margin:0 0 6px">Oxirgi 14 kun: kirim va chiqim</h3><div id="stLine"></div></div>
+        <div class="card pad"><h3 style="margin:0 0 14px">Ombor qiymati (kategoriya)</h3><div id="stDonut"></div></div>
+      </div>
+      <div class="card pad" style="margin-top:16px"><h3 style="margin:0 0 4px">Materiallar bo‘yicha kirim / chiqim</h3><div class="legend"><span><i class="sw" style="background:#47d9a0"></i>Kirim</span><span><i class="sw" style="background:#f5b841"></i>Chiqim</span></div><div id="stBars"></div></div>
+      <div class="card pad" style="margin-top:16px"><h3 style="margin:0">🧱 Material menyusi (sim, sement, armatura...)</h3><div class="chips" id="stChips"></div><div id="stMat"></div></div>
+    </section>
+
+    <section class="section" id="page-prarab">
+      <div class="section-head"><div><h2 style="margin:0">👷 Prarab Zayavkalar</h2></div></div>
+      <div class="card pad" style="margin-bottom:16px">
+        <h3 style="margin:0 0 12px">Yangi zayavka yuborish (Prarabga)</h3>
+        <form id="prarabForm" class="form-grid">
+          <div class="field"><label>Material nomi *</label><input class="control" name="itemName" required></div>
+          <div class="field"><label>Miqdor *</label><input class="control" name="qty" type="number" min="0.01" step="any" required></div>
+          <div class="field"><label>O‘lchov birligi *</label><input class="control" name="unit" list="unitList" required value="kg"></div>
+          <div class="field"><label>Taxminiy narx (1 birlik, so‘m)</label><input class="control" name="price" type="number" min="0" step="any"></div>
+          <div class="field"><label>Kim so‘radi *</label><input class="control" name="requestedBy" required></div>
+          <div class="field"><label>Javobgar shaxs *</label><input class="control" name="responsible" list="respList" required></div>
+          <div class="field"><label>Hudud</label><select class="control" name="zone"><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select></div>
+          <div class="field"><label>Sabab / Izoh</label><input class="control" name="note"></div>
+          <div class="field full"><button class="btn cyan" type="submit" style="height:42px">📨 Prarabga zayavka jo‘natish</button></div>
+        </form>
+      </div>
+      <div class="card pad">
+        <div class="toolbar" style="margin-bottom:12px">
+          <select class="control" id="prarabFilter">
+            <option value="all">Barcha zayavkalar</option>
+            <option value="pending">Kutilmoqda</option>
+            <option value="approved">Ma’qullangan</option>
+            <option value="rejected">Rad etilgan</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Material & Miqdor</th><th>Taxminiy summa</th><th>So‘ragan / Javobgar</th><th>Holat</th><th>Prarab qarori / Izoh</th></tr></thead><tbody id="prarabBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-history">
+      <div class="section-head"><h2 style="margin:0">Tarix / Istoriya</h2><button class="btn" id="historyCsv">CSV eksport</button></div>
+      <div class="card pad">
+        <div class="toolbar">
+          <select class="control" id="historyRange"><option value="day">1 kunlik</option><option value="week">1 haftalik</option><option value="month">1 oylik</option><option value="year">1 yillik</option><option value="all" selected>Barchasi</option></select>
+          <select class="control" id="historyType"><option value="">Barcha amallar</option><option value="in">Kirim</option><option value="out">Chiqim</option></select>
+          <select class="control" id="historyZone"><option value="">Barcha hududlar</option><option value="Ichki sklad">Ichki sklad</option><option value="Tashqi sklad">Tashqi sklad</option></select>
+        </div>
+        <div class="history-kpis">
+          <div class="history-kpi"><span class="tiny muted">Jami kirim</span><strong class="text-green" id="histInSum">0 so‘m</strong></div>
+          <div class="history-kpi"><span class="tiny muted">Jami chiqim</span><strong class="text-amber" id="histOutSum">0 so‘m</strong></div>
+          <div class="history-kpi"><span class="tiny muted">Jami amallar</span><strong id="histCount">0</strong></div>
+          <div class="history-kpi"><span class="tiny muted">Sof farq</span><strong class="text-cyan" id="histDiff">0 so‘m</strong></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Amal</th><th>Hudud / Javobgar</th><th>Material</th><th>Miqdor</th><th>Summa</th><th>Kimdan/Kim oldi</th><th>Oldin → Keyin</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-audit">
+      <div class="section-head"><h2 style="margin:0">Audit log</h2><button class="btn danger" id="clearAudit">Tozalash</button></div>
+      <div class="card pad"><div class="table-wrap"><table><thead><tr><th>Sana</th><th>Javobgar / Foydalanuvchi</th><th>Harakat</th><th>Tafsilot</th></tr></thead><tbody id="auditBody"></tbody></table></div></div>
+    </section>
+
+    <section class="section" id="page-backup">
+      <div class="card pad">
+        <h2 style="margin:0 0 10px">Zaxira, Google Sheets Sync va Kunlik Excel</h2>
+        <p class="small muted" style="margin:0 0 14px">Firebase sinxronlash bilan birga <b>Google Sheets Webhook</b> ulangan. Quyida mukammal <code>QARSHI_CITY_SKLAD_MUKAMMAL_v2.xlsx</code> shablonini ochish va kunlik hisobot olish tugmalari joylashgan.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="btn success" id="backupExcelBtn">📊 Mukammal Excelga saqlash (.xls)</button>
+          <a class="btn cyan" id="sheetsTemplateLink" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener">📑 Mukammal Excel / Sheets shablon</a>
+          <button class="btn primary" id="exportJson">JSON yuklab olish</button>
+          <button class="btn" id="exportCsv">Materiallar CSV</button>
+          <button class="btn" id="printReport">Chop etish</button>
+          <button class="btn danger" id="wipeAllBtn">🗑 Hamma ma’lumotni tozalash</button>
+        </div>
+        <div class="mini-stat"><span class="muted">Excel tarixida saqlangan kunlar</span><strong id="backupDaysInfo">—</strong></div>
+        <div class="mini-stat"><span class="muted">Google Sheets Webhook holati</span><strong id="sheetsUrlInfo">Sozlanmagan</strong></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="modalOverlay"><div class="modal"><div class="modal-head"><h3 id="modalTitle" style="margin:0">Oyna</h3><button class="btn icon sm" id="modalClose">✕</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div>
+<div class="toast-area" id="toastArea"></div>
+
+<script>
+"use strict";
+const FIREBASE_DB_URL = "https://qarshicity-f75be-default-rtdb.firebaseio.com";
+const GOOGLE_SHEETS_URL = ""; // Apps Script Web App URL ni shu yerga qo'ying
+const EXCEL_TEMPLATE_URL = "https://docs.google.com/spreadsheets/";
+const DB_NAME = "QarshiCityWarehouseDB_v4";
+
+let db = null, lastSyncTs = 0, syncTimer = null, editingId = null;
+const state = { materials: [], transactions: [], audit: [], requests: [], dailySnapshots: {} };
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmtQty = v => Number(v || 0).toLocaleString("uz-UZ", { maximumFractionDigits: 3 });
+const fmtMoney = v => Number(v || 0).toLocaleString("uz-UZ", { maximumFractionDigits: 0 }) + " so‘m";
+const fmtDate = v => v ? new Date(v).toLocaleString("uz-UZ") : "—";
+const dateKey = v => new Date(v || Date.now()).toLocaleDateString("en-CA");
+
+function parseQty(val) {
+  if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+  const m = String(val ?? "").trim().replace(",", ".").match(/([+-]?\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : 0;
+}
+
+function toast(msg, type="info") {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderLeft = `3px solid ${type==="success"?"#47d9a0":type==="error"?"#ff6b7b":"#4fd6e8"}`;
+  el.textContent = msg;
+  $("#toastArea").append(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function setSyncBadge(text, ok=true) {
+  const el = $("#syncBadge");
+  el.innerHTML = `<span class="dot" style="background:${ok?"var(--green)":"var(--red)"}"></span>${esc(text)}`;
+  el.style.color = ok ? "#97f3ce" : "#ffa4ae";
+}
+
+function updateSheetsBadge() {
+  const configured = Boolean(GOOGLE_SHEETS_URL && GOOGLE_SHEETS_URL.startsWith("https://"));
+  $("#sheetsBadge").textContent = configured ? "Sheets: Ulangan" : "Sheets: URL kuting";
+  $("#sheetsBadge").style.color = configured ? "#97f3ce" : "#fbd074";
+  $("#sheetsUrlInfo").textContent = configured ? GOOGLE_SHEETS_URL : "GOOGLE_SHEETS_URL kiritilmagan (faqat Firebase + Excel)";
+  $("#sheetsTemplateLink").href = EXCEL_TEMPLATE_URL;
+}
+
+async function syncToGoogleSheets(payload) {
+  if (!GOOGLE_SHEETS_URL || !GOOGLE_SHEETS_URL.startsWith("https://")) return;
+  try {
+    await fetch(GOOGLE_SHEETS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        updatedAt: payload.updatedAt,
+        materials: payload.materials,
+        transactions: payload.transactions,
+        requests: payload.requests
+      })
+    });
+  } catch (err) {
+    console.warn("Google Sheets sync xatosi:", err);
+  }
+}
+
+function updateRespDatalist() {
+  const names = new Set(["Ichki sklad javobgari", "Tashqi sklad javobgari"]);
+  state.materials.forEach(m => { if (m.responsible) names.add(m.responsible); });
+  state.transactions.forEach(t => { if (t.responsible) names.add(t.responsible); });
+  state.requests.forEach(r => { if (r.responsible) names.add(r.responsible); });
+  $("#respList").innerHTML = [...names].map(n => `<option value="${esc(n)}">`).join("");
+}
+
+function rememberLastResponsible(name) { if (name) localStorage.setItem("qc_last_resp", name.trim()); }
+function fillDefaultResponsible() {
+  const last = localStorage.getItem("qc_last_resp") || "";
+  if (last) ["#inResp", "#outResp"].forEach(id => { if ($(id) && !$(id).value) $(id).value = last; });
+}
+
+function xmlEsc(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function makeSheet(name, headers, rows, stylesMap = {}) {
+  const safeName = String(name).replace(/[\\/?*[\]:]/g, "_").slice(0, 31);
+  const hXml = `<Row ss:Height="24">${headers.map(h => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${xmlEsc(h)}</Data></Cell>`).join("")}</Row>`;
+  const rXml = rows.map((r, rIdx) => {
+    const rowStyle = (stylesMap.row && stylesMap.row(r, rIdx)) || (rIdx % 2 === 1 ? "zebra" : "cell");
+    return `<Row ss:Height="20">${r.map((v, cIdx) => {
+      const isNum = typeof v === "number" && Number.isFinite(v);
+      const st = (stylesMap.cell && stylesMap.cell(r, cIdx, v)) || (isNum ? "num" : rowStyle);
+      return `<Cell ss:StyleID="${st}"><Data ss:Type="${isNum ? "Number" : "String"}">${xmlEsc(v)}</Data></Cell>`;
+    }).join("")}</Row>`;
+  }).join("");
+  return `<Worksheet ss:Name="${xmlEsc(safeName)}"><Table>${headers.map(() => `<Column ss:AutoFitWidth="1" ss:Width="135"/>`).join("")}${hXml}${rXml}</Table></Worksheet>`;
+}
+
+function buildExcelWorkbookXML() {
+  const today = dateKey(new Date());
+  const todayTxs = state.transactions.filter(t => dateKey(t.date) === today);
+  state.dailySnapshots[today] = {
+    savedAt: new Date().toISOString(),
+    totalValue: state.materials.reduce((s,m) => s + parseQty(m.stock) * parseQty(m.price), 0),
+    inSum: todayTxs.filter(t=>t.type==="in").reduce((s,t)=>s+parseQty(t.totalPrice),0),
+    outSum: todayTxs.filter(t=>t.type==="out").reduce((s,t)=>s+parseQty(t.totalPrice),0),
+    txs: todayTxs,
+    materials: state.materials.map(m => ({ ...m }))
+  };
+  const invRows = state.materials.map(m => [m.name, m.category, m.zone || "Ichki sklad", m.responsible || "—", parseQty(m.stock), m.unit, parseQty(m.price), parseQty(m.stock) * parseQty(m.price), parseQty(m.min), parseQty(m.stock) < parseQty(m.min) ? "▼ Kam qolgan" : "▲ Yetarli"]);
+  const prRows = state.requests.map(r => [fmtDate(r.date), r.itemName, parseQty(r.qty), r.unit, parseQty(r.price), parseQty(r.qty)*parseQty(r.price), r.requestedBy, r.responsible, r.zone, r.status, r.prarabNote || r.note || ""]);
+  const dailySheets = Object.keys(state.dailySnapshots).sort().reverse().slice(0, 20).map(day => {
+    const snap = state.dailySnapshots[day];
+    const rows = (snap.txs || []).map(t => [fmtDate(t.date), t.type === "in" ? "▲ Kirim" : "▼ Chiqim", t.zone || "Ichki sklad", t.responsible || "—", t.materialName, parseQty(t.qty), t.unit || "", parseQty(t.price), parseQty(t.totalPrice), t.person || "", t.location || "", parseQty(t.before), parseQty(t.after)]);
+    if (!rows.length) rows.push([day, "● Ma'lumot yo'q", "—", "—", "—", 0, "", 0, 0, "—", "—", 0, 0]);
+    return makeSheet(`Kun_${day}`, ["Sana/Vaqt", "Amal", "Hudud", "Javobgar", "Material", "Miqdor", "Birlik", "Narx", "Summa", "Kimdan/Kim oldi", "Joy/Hujjat", "Oldin", "Keyin"], rows);
+  }).join("");
+  return `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="hdr"><Interior ss:Color="#1B365D" ss:Pattern="Solid"/><Font ss:Bold="1" ss:Color="#FFFFFF"/></Style><Style ss:ID="cell"/><Style ss:ID="zebra"><Interior ss:Color="#F3F6FA" ss:Pattern="Solid"/></Style><Style ss:ID="num"><NumberFormat ss:Format="#,##0.##"/></Style><Style ss:ID="hdrIn"><Interior ss:Color="#1E8E5E" ss:Pattern="Solid"/><Font ss:Bold="1" ss:Color="#FFFFFF"/></Style><Style ss:ID="hdrOut"><Interior ss:Color="#C77D0A" ss:Pattern="Solid"/><Font ss:Bold="1" ss:Color="#FFFFFF"/></Style><Style ss:ID="hdrMat"><Interior ss:Color="#5B3FA0" ss:Pattern="Solid"/><Font ss:Bold="1" ss:Color="#FFFFFF"/></Style><Style ss:ID="total"><Interior ss:Color="#DCE6F2" ss:Pattern="Solid"/><Font ss:Bold="1"/></Style><Style ss:ID="totnum"><Interior ss:Color="#DCE6F2" ss:Pattern="Solid"/><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0.##"/></Style></Styles>${xlStatSheet()}${xlTxSheet("in")}${xlTxSheet("out")}${makeSheet("Qoldiq_Baza", ["Material","Kategoriya","Hudud","Javobgar","Qoldiq","Birlik","Narx","Summa","Min","Holat"], invRows)}${makeSheet("Prarab_Zayavka", ["Sana","Material","Miqdor","Birlik","Narx","Summa","Usta","Javobgar","Hudud","Holat","Izoh"], prRows)}${xlMatSheets()}${dailySheets}</Workbook>`;
+}
+
+async function saveExcelAlways() {
+  const xml = buildExcelWorkbookXML();
+  const day = dateKey(new Date());
+  const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `QARSHI-CITY-SKLAD-${day}.xls`;
+  document.body.append(a); a.click(); a.remove();
+  localStorage.setItem("qc4_daily_snaps", JSON.stringify(state.dailySnapshots));
+  localStorage.setItem("qc4_last_excel", JSON.stringify({ savedAt: new Date().toISOString(), days: Object.keys(state.dailySnapshots).length }));
+  renderLastExcelInfo();
+  await cloudPush();
+  toast("Kunlik Excel yuklandi va bulutga saqlandi!", "success");
+}
+
+function renderLastExcelInfo() {
+  const days = Object.keys(state.dailySnapshots || {}).length;
+  $("#excelDaysCount").textContent = `${days} kun`;
+  $("#backupDaysInfo").textContent = days ? Object.keys(state.dailySnapshots).sort().join(", ") : "Hali saqlanmagan";
+  try {
+    const info = JSON.parse(localStorage.getItem("qc4_last_excel") || "null");
+    if (info) $("#lastExcelInfo").textContent = `Oxirgi Excel: ${fmtDate(info.savedAt)} (${days} kun)`;
+  } catch {}
+}
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => ["materials","transactions","audit","requests"].forEach(s => { if (!e.target.result.objectStoreNames.contains(s)) e.target.result.createObjectStore(s, { keyPath: "id" }); });
+    req.onsuccess = () => { db = req.result; res(db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+function replaceAllIDB(payload) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(["materials","transactions","audit","requests"], "readwrite");
+    ["materials","transactions","audit","requests"].forEach(name => { const st = tx.objectStore(name); st.clear(); (payload[name] || []).forEach(r => st.put(r)); });
+    tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+  });
+}
+function getAllIDB(name) { return new Promise(res => { const r = db.transaction(name,"readonly").objectStore(name).getAll(); r.onsuccess = () => res(r.result||[]); }); }
+
+async function cloudPush() {
+  const payload = { updatedAt: Date.now(), materials: state.materials, transactions: state.transactions, audit: state.audit, requests: state.requests, dailySnapshots: state.dailySnapshots };
+  try {
+    const r = await fetch(`${FIREBASE_DB_URL}/sklad_v4.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (r.ok) {
+      lastSyncTs = payload.updatedAt;
+      setSyncBadge("Online Sync · Jamoa", true);
+      await syncToGoogleSheets(payload);
+    } else setSyncBadge("Sync xatosi", false);
+  } catch { setSyncBadge("Offline", false); }
+}
+
+async function cloudPull(force=false) {
+  try {
+    const r = await fetch(`${FIREBASE_DB_URL}/sklad_v4.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return setSyncBadge("Sync xatosi", false);
+    const remote = await r.json();
+    if (!remote || !Array.isArray(remote.materials)) { if (force && state.materials.length) await cloudPush(); return setSyncBadge("Online Sync · Jamoa", true); }
+    const rTs = Number(remote.updatedAt || 0);
+    if (force || (rTs && rTs > lastSyncTs)) {
+      lastSyncTs = rTs || Date.now();
+      state.dailySnapshots = { ...state.dailySnapshots, ...(remote.dailySnapshots || {}) };
+      localStorage.setItem("qc4_daily_snaps", JSON.stringify(state.dailySnapshots));
+      await replaceAllIDB({ materials: remote.materials, transactions: remote.transactions || [], audit: remote.audit || [], requests: remote.requests || [] });
+      await refreshData(false);
+    }
+    setSyncBadge("Online Sync · Jamoa", true);
+  } catch { setSyncBadge("Offline", false); }
+}
+
+async function refreshData(push=true) {
+  state.materials = await getAllIDB("materials");
+  state.transactions = (await getAllIDB("transactions")).sort((a,b) => new Date(b.date) - new Date(a.date));
+  state.audit = (await getAllIDB("audit")).sort((a,b) => new Date(b.date) - new Date(a.date));
+  state.requests = (await getAllIDB("requests")).sort((a,b) => new Date(b.date) - new Date(a.date));
+  updateRespDatalist(); renderAll(); renderLastExcelInfo();
+  if (push) await cloudPush();
+}
+
+function updateCalc(prefix) {
+  const mat = state.materials.find(m => m.id === $(`#${prefix}Material`).value);
+  const qty = parseQty($(`#${prefix}Qty`).value);
+  const price = parseQty($(`#${prefix}Price`).value) || (mat ? parseQty(mat.price) : 0);
+  const unit = $(`#${prefix}Unit`).value || (mat ? mat.unit : "");
+  $(`#${prefix}CalcDetail`).textContent = `${fmtQty(qty)} ${unit} × ${fmtMoney(price)}`;
+  $(`#${prefix}CalcTotal`).textContent = fmtMoney(qty * price);
+}
+
+function syncFormFromMat(prefix) {
+  const mat = state.materials.find(m => m.id === $(`#${prefix}Material`).value);
+  if (prefix === "in") {
+    const isNew = $("#inMaterial").value === "__new__";
+    $("#newMatFields").classList.toggle("hidden", !isNew); $("#newMatName").required = isNew;
+    if (isNew) { $("#inUnit").value = ""; $("#inPrice").value = ""; updateCalc("in"); }
+  }
+  if (!mat) return;
+  $(`#${prefix}Unit`).value = mat.unit || "";
+  $(`#${prefix}Price`).value = parseQty(mat.price) || 0;
+  $(`#${prefix}Zone`).value = mat.zone || "Ichki sklad";
+  if (mat.responsible) $(`#${prefix}Resp`).value = mat.responsible;
+  if (prefix === "out") $("#outStockHint").textContent = `Joriy qoldiq: ${fmtQty(mat.stock)} ${mat.unit} (${mat.zone || "Ichki sklad"})`;
+  updateCalc(prefix);
+}
+
+window.openMaterialHistory = matId => {
+  const mat = state.materials.find(m => m.id === matId);
+  if (!mat) return;
+  const txs = state.transactions.filter(t => t.materialId === mat.id || t.materialName === mat.name);
+  $("#modalTitle").textContent = `📦 ${mat.name} — Tarix va Qoldiq`;
+  $("#modalBody").innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <span class="pill">Qoldiq: <strong class="text-cyan">${fmtQty(mat.stock)} ${esc(mat.unit)}</strong></span>
+      <span class="pill">Narx: <strong class="text-green">${fmtMoney(mat.price)}</strong></span>
+      <span class="pill">Hudud: <strong>${esc(mat.zone)}</strong></span>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Amal</th><th>Miqdor</th><th>Summa</th><th>Kimdan/Kim oldi</th><th>Oldin → Keyin</th></tr></thead><tbody>
+      ${txs.map(t => `<tr><td>${fmtDate(t.date)}</td><td>${t.type==="in"?"Kirim":"Chiqim"}</td><td>${fmtQty(t.qty)} ${esc(t.unit)}</td><td>${fmtMoney(t.totalPrice)}</td><td>${esc(t.person||"—")}</td><td>${fmtQty(t.before)} → ${fmtQty(t.after)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Tarix yo‘q</td></tr>`}
+    </tbody></table></div>`;
+  $("#modalFoot").innerHTML = `<button class="btn" onclick='$("#modalOverlay").classList.remove("show")'>Yopish</button>`;
+  $("#modalOverlay").classList.add("show");
+};
+
+function renderAll() {
+  setTimeout(renderReports, 0);
+  const low = state.materials.filter(m => parseQty(m.stock) < parseQty(m.min));
+  const totalVal = state.materials.reduce((s,m) => s + parseQty(m.stock) * parseQty(m.price), 0);
+  const today = dateKey(new Date());
+  const pendPr = state.requests.filter(r => r.status === "pending").length;
+
+  $("#kpiLow").textContent = low.length;
+  $("#kpiAll").textContent = state.materials.length;
+  $("#kpiValue").textContent = fmtMoney(totalVal);
+  $("#kpiPrarab").textContent = pendPr;
+  $("#todayInSum").textContent = fmtMoney(state.transactions.filter(t=>t.type==="in"&&dateKey(t.date)===today).reduce((s,t)=>s+parseQty(t.totalPrice),0));
+  $("#todayOutSum").textContent = fmtMoney(state.transactions.filter(t=>t.type==="out"&&dateKey(t.date)===today).reduce((s,t)=>s+parseQty(t.totalPrice),0));
+  $("#prarabCountBadge").textContent = pendPr;
+  $("#prarabCountBadge").classList.toggle("hidden", pendPr === 0);
+
+  $("#materialMenuCards").innerHTML = state.materials.map(m => {
+    const isL = parseQty(m.stock) < parseQty(m.min);
+    return `<div class="mat-mini" onclick="openMaterialHistory('${m.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(m.name)}</strong><span class="badge ${isL?"low":"ok"}">${isL?"Kam":"OK"}</span></div>
+      <div class="kpi-value" style="font-size:20px;margin-top:6px">${fmtQty(m.stock)} <span class="small muted">${esc(m.unit)}</span></div>
+      <div class="tiny muted" style="margin-top:4px">${fmtMoney(parseQty(m.stock)*parseQty(m.price))} · Tarixni ko‘rish →</div>
+    </div>`;
+  }).join("");
+
+  $("#recentActions").innerHTML = state.transactions.slice(0, 8).map(t => `
+    <div class="mini-stat">
+      <div><strong>${esc(t.materialName)}</strong> <span class="badge ${t.zone==="Tashqi sklad"?"purple":"blue"}">${esc(t.zone||"Ichki")}</span><div class="tiny muted">${fmtDate(t.date)} · ${esc(t.person||"—")}</div></div>
+      <div style="text-align:right"><strong class="${t.type==="in"?"text-green":"text-amber"}">${t.type==="in"?"+":"−"}${fmtQty(t.qty)} ${esc(t.unit||"")}</strong><div class="tiny muted">${fmtMoney(t.totalPrice)}</div></div>
+    </div>`).join("") || `<div class="muted small">Amallar yo'q</div>`;
+
+  const selIn = $("#inMaterial").value, selOut = $("#outMaterial").value;
+  const opts = state.materials.map(m => `<option value="${m.id}">${esc(m.name)} (${fmtQty(m.stock)} ${esc(m.unit)})</option>`).join("");
+  $("#inMaterial").innerHTML = `<option value="__new__">➕ Yangi mahsulot (bazada yo‘q)</option>` + opts; $("#outMaterial").innerHTML = opts;
+  if (selIn) $("#inMaterial").value = selIn; if (selOut) $("#outMaterial").value = selOut;
+
+  const cats = [...new Set(state.materials.map(m=>m.category).filter(Boolean))];
+  const curCat = $("#categoryFilter").value;
+  $("#categoryFilter").innerHTML = `<option value="">Barcha kategoriyalar</option>` + cats.map(c=>`<option>${esc(c)}</option>`).join("");
+  if (curCat) $("#categoryFilter").value = curCat;
+
+  const q = $("#inventorySearch").value.trim().toLowerCase(), zf = $("#zoneFilter").value, cf = $("#categoryFilter").value, sf = $("#stockFilter").value;
+  $("#inventoryBody").innerHTML = state.materials.filter(m =>
+    (!q || m.name.toLowerCase().includes(q) || (m.responsible||"").toLowerCase().includes(q)) &&
+    (!zf || (m.zone||"Ichki sklad") === zf) && (!cf || m.category === cf) &&
+    (sf==="all" || (sf==="low" && parseQty(m.stock)<parseQty(m.min)) || (sf==="healthy" && parseQty(m.stock)>=parseQty(m.min)))
+  ).map(m => {
+    const isL = parseQty(m.stock) < parseQty(m.min);
+    return `<tr>
+      <td><div class="material-cell"><div class="thumb">📦</div><div><strong style="cursor:pointer;color:var(--cyan)" onclick="openMaterialHistory('${m.id}')">${esc(m.name)}</strong><div class="tiny muted">${esc(m.category)}</div></div></div></td>
+      <td><span class="badge ${m.zone==="Tashqi sklad"?"purple":"blue"}">${esc(m.zone||"Ichki sklad")}</span><div class="tiny muted">${esc(m.responsible||"—")}</div></td>
+      <td><strong>${fmtQty(m.stock)}</strong> ${esc(m.unit)}<div class="tiny muted">Min: ${fmtQty(m.min)}</div></td>
+      <td>${fmtMoney(m.price)}</td>
+      <td class="text-green"><strong>${fmtMoney(parseQty(m.stock)*parseQty(m.price))}</strong></td>
+      <td><span class="badge ${isL?"low":"ok"}">${isL?"Kam":"Yetarli"}</span></td>
+      <td><button class="btn sm" onclick="editMat('${m.id}')">✎</button> <button class="btn sm danger" onclick="delMat('${m.id}')">×</button></td>
+    </tr>`;
+  }).join("");
+
+  const pf = $("#prarabFilter").value;
+  $("#prarabBody").innerHTML = state.requests.filter(r => pf==="all" || r.status===pf).map(r => {
+    const badge = r.status==="approved"?`<span class="badge ok">▲ Ma’qullangan</span>`:r.status==="rejected"?`<span class="badge low">▼ Rad etilgan</span>`:`<span class="badge pending">● Kutilmoqda</span>`;
+    return `<tr><td>${fmtDate(r.date)}</td><td><strong>${esc(r.itemName)}</strong><div class="tiny muted">${fmtQty(r.qty)} ${esc(r.unit)}</div></td><td>${parseQty(r.price)>0?fmtMoney(parseQty(r.qty)*parseQty(r.price)):"—"}</td><td>${esc(r.requestedBy)}<div class="tiny muted">${esc(r.responsible||"—")}</div></td><td>${badge}</td><td><button class="btn sm success" onclick="setPrarabStatus('${r.id}','approved')">✓</button> <button class="btn sm danger" onclick="setPrarabStatus('${r.id}','rejected')">✕</button> <button class="btn sm" onclick="delPrarab('${r.id}')">🗑</button></td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">Zayavkalar yo‘q</td></tr>`;
+
+  const hr = $("#historyRange").value, ht = $("#historyType").value, hz = $("#historyZone").value, now = Date.now();
+  const limitMs = hr==="day"?864e5:hr==="week"?7*864e5:hr==="month"?30*864e5:hr==="year"?365*864e5:0;
+  const hList = state.transactions.filter(t => (!ht||t.type===ht) && (!hz||(t.zone||"Ichki sklad")===hz) && (!limitMs||(now-new Date(t.date).getTime())<=limitMs));
+  const hInS = hList.filter(t=>t.type==="in").reduce((s,t)=>s+parseQty(t.totalPrice),0), hOutS = hList.filter(t=>t.type==="out").reduce((s,t)=>s+parseQty(t.totalPrice),0);
+  $("#histInSum").textContent = fmtMoney(hInS); $("#histOutSum").textContent = fmtMoney(hOutS); $("#histCount").textContent = hList.length; $("#histDiff").textContent = fmtMoney(hInS - hOutS);
+  $("#historyBody").innerHTML = hList.map(t => `<tr><td>${fmtDate(t.date)}</td><td><span class="badge ${t.type==="in"?"ok":"pending"}">${t.type==="in"?"Kirim":"Chiqim"}</span></td><td>${esc(t.zone||"Ichki sklad")}<div class="tiny muted">${esc(t.responsible||"—")}</div></td><td>${esc(t.materialName)}</td><td>${fmtQty(t.qty)} ${esc(t.unit||"")}</td><td class="${t.type==="in"?"text-green":"text-amber"}"><strong>${fmtMoney(t.totalPrice)}</strong></td><td>${esc(t.person||"—")}</td><td>${fmtQty(t.before)} → ${fmtQty(t.after)}</td></tr>`).join("");
+  $("#auditBody").innerHTML = state.audit.map(a => `<tr><td>${fmtDate(a.date)}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("");
+}
+
+function openModal(title, html, onSave) {
+  $("#modalTitle").textContent = title; $("#modalBody").innerHTML = html; $("#modalFoot").innerHTML = "";
+  const b = document.createElement("button"); b.className = "btn primary"; b.textContent = "Saqlash"; b.onclick = onSave;
+  $("#modalFoot").append(b); $("#modalOverlay").classList.add("show");
+}
+$("#modalClose").onclick = () => $("#modalOverlay").classList.remove("show");
+
+window.editMat = id => {
+  const m = state.materials.find(x => x.id === id) || {}; editingId = m.id || null;
+  openModal(m.id ? "Materialni tahrirlash" : "Yangi material qo‘shish", `<form id="mForm" class="form-grid">
+    <div class="field"><label>Nomi *</label><input class="control" name="name" required value="${esc(m.name||"")}"></div>
+    <div class="field"><label>Kategoriya *</label><input class="control" name="category" required value="${esc(m.category||"Qurilish")}"></div>
+    <div class="field"><label>Hudud *</label><select class="control" name="zone"><option value="Ichki sklad" ${m.zone!=="Tashqi sklad"?"selected":""}>Ichki sklad</option><option value="Tashqi sklad" ${m.zone==="Tashqi sklad"?"selected":""}>Tashqi sklad</option></select></div>
+    <div class="field"><label>Javobgar *</label><input class="control" name="responsible" list="respList" required value="${esc(m.responsible||localStorage.getItem("qc_last_resp")||"")}"></div>
+    <div class="field"><label>Birlik *</label><input class="control" name="unit" list="unitList" required value="${esc(m.unit||"kg")}"></div>
+    <div class="field"><label>1 birlik narxi</label><input class="control" name="price" type="number" min="0" step="any" value="${m.price||0}"></div>
+    <div class="field"><label>Qoldiq</label><input class="control" name="stock" type="text" required value="${m.stock||0}"></div>
+    <div class="field"><label>Minimal</label><input class="control" name="min" type="text" required value="${m.min||0}"></div>
+  </form>`, async () => {
+    const f = $("#mForm"); if (!f.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(f).entries()); rememberLastResponsible(d.responsible);
+    const mat = { id: editingId || uid(), name: d.name.trim(), category: d.category.trim(), zone: d.zone, responsible: d.responsible.trim(), unit: d.unit.trim(), price: parseQty(d.price), stock: parseQty(d.stock), min: parseQty(d.min), updated: new Date().toISOString() };
+    const idx = state.materials.findIndex(x => x.id === mat.id); if (idx >= 0) state.materials[idx] = mat; else state.materials.push(mat);
+    state.audit.unshift({ id: uid(), date: new Date().toISOString(), user: mat.responsible, action: editingId?"Tahrirlash":"Yangi material", detail: `${mat.name} (${mat.zone})` });
+    await replaceAllIDB(state); $("#modalOverlay").classList.remove("show"); await refreshData(true); toast("Material saqlandi!", "success");
+  });
+};
+window.delMat = async id => { state.materials = state.materials.filter(x => x.id !== id); await replaceAllIDB(state); await refreshData(true); };
+window.setPrarabStatus = async (id, status) => { const r = state.requests.find(x => x.id === id); if (!r) return; r.status = status; await replaceAllIDB(state); await refreshData(true); };
+window.delPrarab = async id => { state.requests = state.requests.filter(x => x.id !== id); await replaceAllIDB(state); await refreshData(true); };
+
+async function handleTx(type, form) {
+  const d = Object.fromEntries(new FormData(form).entries());
+  const qty = parseQty(d.qty); if (qty <= 0) return toast("Miqdor 0 dan katta bo‘lsin", "error");
+  let mat, createdId = null;
+  if (type === "in" && d.materialId === "__new__") {
+    const nm = (d.newName || "").trim(); if (!nm) return toast("Yangi mahsulot nomini yozing", "error");
+    mat = state.materials.find(x => x.name.trim().toLowerCase() === nm.toLowerCase());
+    if (!mat) {
+      mat = { id: uid(), name: nm, category: (d.newCategory || "").trim() || "Boshqa", zone: d.zone || "Ichki sklad", responsible: d.responsible.trim(), unit: (d.unit || "").trim() || "dona", price: parseQty(d.price), stock: 0, min: parseQty(d.newMin), updated: new Date().toISOString() };
+      state.materials.push(mat);
+      state.audit.unshift({ id: uid(), date: new Date().toISOString(), user: mat.responsible, action: "Yangi material", detail: `${mat.name} (${mat.zone}) — kirim orqali` });
+    }
+    createdId = mat.id;
+  } else mat = state.materials.find(x => x.id === d.materialId);
+  if (!mat) return toast("Bazada mahsulot topilmadi", "error");
+  const price = parseQty(d.price) || parseQty(mat.price), unit = (d.unit || mat.unit || "").trim(), totalPrice = qty * price;
+  const before = parseQty(mat.stock), after = type === "in" ? before + qty : before - qty;
+  if (after < 0) return toast("Qoldiq yetarli emas!", "error");
+  mat.stock = after; if (price > 0) mat.price = price; if (unit) mat.unit = unit; mat.zone = d.zone || mat.zone; mat.responsible = d.responsible.trim();
+  rememberLastResponsible(d.responsible);
+  state.transactions.unshift({ id: uid(), type, materialId: mat.id, materialName: mat.name, qty, unit, price, totalPrice, zone: d.zone, responsible: d.responsible.trim(), person: d.person || "", location: d.location || d.document || "", before, after, date: d.date ? new Date(d.date).toISOString() : new Date().toISOString() });
+  state.audit.unshift({ id: uid(), date: new Date().toISOString(), user: d.responsible.trim(), action: type==="in"?"Kirim":"Chiqim", detail: `${mat.name}: ${fmtQty(qty)} ${unit} = ${fmtMoney(totalPrice)}` });
+  await replaceAllIDB(state); form.reset(); fillDefaultResponsible(); await refreshData(true);
+  if (createdId) $("#inMaterial").value = createdId;
+  syncFormFromMat(type);
+  toast(`Saqlandi! Summa: ${fmtMoney(totalPrice)}`, "success");
+}
+
+function downloadCSV(filename, headers, rows) {
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })); a.download = filename; a.click();
+}
+
+$("#incomingForm").onsubmit = e => { e.preventDefault(); handleTx("in", e.target); };
+$("#outgoingForm").onsubmit = e => { e.preventDefault(); handleTx("out", e.target); };
+$("#prarabForm").onsubmit = async e => {
+  e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); rememberLastResponsible(d.responsible);
+  state.requests.unshift({ id: uid(), date: new Date().toISOString(), itemName: d.itemName.trim(), qty: parseQty(d.qty), unit: d.unit.trim(), price: parseQty(d.price), requestedBy: d.requestedBy.trim(), responsible: d.responsible.trim(), zone: d.zone, note: d.note || "", prarabNote: "", status: "pending" });
+  await replaceAllIDB(state); e.target.reset(); await refreshData(true); toast("Zayavka yuborildi!", "success");
+};
+
+$("#inMaterial").onchange = () => syncFormFromMat("in");
+$("#outMaterial").onchange = () => syncFormFromMat("out");
+["inQty","inPrice","inUnit"].forEach(id => $(`#${id}`).oninput = () => updateCalc("in"));
+["outQty","outPrice","outUnit"].forEach(id => $(`#${id}`).oninput = () => updateCalc("out"));
+$("#addMaterialBtn").onclick = () => window.editMat(null);
+["#inventorySearch","#zoneFilter","#categoryFilter","#stockFilter","#prarabFilter","#historyRange","#historyType","#historyZone"].forEach(id => { $(id).oninput = renderAll; $(id).onchange = renderAll; });
+
+$$(".nav-btn[data-page]").forEach(btn => btn.onclick = () => {
+  $$(".nav-btn[data-page]").forEach(b=>b.classList.remove("active")); btn.classList.add("active");
+  $$(".section").forEach(s=>s.classList.remove("active")); $(`#page-${btn.dataset.page}`).classList.add("active");
+  $("#pageTitle").textContent = btn.querySelector("span").textContent.trim();
+  $("#sidebar").classList.remove("mobile-open");
+  if (btn.dataset.page === "stats") renderStats();
+  if (btn.dataset.page === "inreport") renderReport("in");
+  if (btn.dataset.page === "outreport") renderReport("out");
+  if (btn.dataset.page === "incoming") syncFormFromMat("in");
+  if (btn.dataset.page === "outgoing") syncFormFromMat("out");
+});
+
+$$(".kpi[data-kpi]").forEach(k => k.onclick = () => { if (k.dataset.kpi === "prarab") $(`[data-page="prarab"]`).click(); else { $(`[data-page="inventory"]`).click(); if (k.dataset.kpi === "low") { $("#stockFilter").value = "low"; renderAll(); } } });
+$("#mobileMenu").onclick = () => $("#sidebar").classList.toggle("mobile-open");
+$("#headerIncoming").onclick = () => $(`[data-page="incoming"]`).click();
+$("#headerPrarab").onclick = () => $(`[data-page="prarab"]`).click();
+$$("[data-action]").forEach(b => b.onclick = () => b.dataset.action==="material" ? window.editMat(null) : $(`[data-page="${b.dataset.action}"]`).click());
+$("#saveExcelBtn").onclick = saveExcelAlways; $("#backupExcelBtn").onclick = saveExcelAlways;
+$("#exportCsv").onclick = () => downloadCSV("qarshi-city-baza.csv", ["Material","Kategoriya","Hudud","Javobgar","Qoldiq","Birlik","Narx","Summa"], state.materials.map(m => [m.name,m.category,m.zone,m.responsible,m.stock,m.unit,m.price,parseQty(m.stock)*parseQty(m.price)]));
+$("#historyCsv").onclick = () => downloadCSV("qarshi-city-tarix.csv", ["Sana","Amal","Hudud","Javobgar","Material","Miqdor","Birlik","Narx","Summa","Kimdan/Kim oldi"], state.transactions.map(t => [fmtDate(t.date),t.type,t.zone,t.responsible,t.materialName,t.qty,t.unit,t.price,t.totalPrice,t.person]));
+$("#exportJson").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})); a.download = `qarshi-city-backup-${dateKey()}.json`; a.click(); };
+$("#printReport").onclick = () => window.print();
+$("#clearAudit").onclick = async () => { state.audit = []; await replaceAllIDB(state); await refreshData(true); };
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  if ($("#loginUser").value.trim()==="admin12345" && $("#loginPass").value.trim()==="admin12345") {
+    localStorage.setItem("qc_session","1"); $("#loginScreen").classList.add("hidden"); $("#appShell").classList.remove("hidden");
+    await cloudPull(true); fillDefaultResponsible(); syncFormFromMat("in"); syncFormFromMat("out");
+    if (!syncTimer) syncTimer = setInterval(() => cloudPull(false), 8000);
+  } else $("#loginError").textContent = "Login yoki parol noto‘g‘ri.";
+};
+$("#logoutBtn").onclick = () => { localStorage.removeItem("qc_session"); location.reload(); };
+setInterval(() => { $("#liveClock").textContent = new Date().toLocaleTimeString("uz-UZ"); }, 1000);
+
+
+/* ================= PRO: STATISTIKA, HISOBOT, EXCEL ================= */
+const RANGES = { day: 864e5, week: 7*864e5, month: 30*864e5, year: 365*864e5, all: 0 };
+const inRange = (t, r) => !RANGES[r] || (Date.now() - new Date(t.date).getTime()) <= RANGES[r];
+const sum = (a, k) => a.reduce((x, t) => x + parseQty(t[k]), 0);
+const COLORS = ["#47d9a0","#f5b841","#4fd6e8","#b985ff","#5ea1ff","#ff6b7b","#ff9f5e","#9be15d"];
+const fmtShort = v => v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? Math.round(v/1e3)+"k" : Math.round(v);
+let stSel = null;
+
+function countUp(el, to, f) {
+  const from = Number(el.dataset.v || 0); el.dataset.v = to;
+  if (from === to) { el.textContent = f(to); return; }
+  const t0 = performance.now();
+  const step = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); el.textContent = f(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function kpiHTML(items) {
+  return items.map(([l, v, c, ic]) => `<article class="card kpi"><div class="kpi-top"><span class="small muted">${l}</span><span>${ic}</span></div><div class="kpi-value ${c}" style="font-size:21px">${v}</div></article>`).join("");
+}
+function matStats(list) {
+  return state.materials.map(m => {
+    const ts = list.filter(t => t.materialId === m.id || t.materialName === m.name);
+    const I = ts.filter(t => t.type === "in"), O = ts.filter(t => t.type === "out");
+    return { m, ts, inQ: sum(I, "qty"), outQ: sum(O, "qty"), inS: sum(I, "totalPrice"), outS: sum(O, "totalPrice"), n: ts.length };
+  });
+}
+function repList(k) {
+  const q = $(`#rep-${k}-q`).value.trim().toLowerCase(), mid = $(`#rep-${k}-mat`).value, rg = $(`#rep-${k}-range`).value, zn = $(`#rep-${k}-zone`).value;
+  return state.transactions.filter(t => t.type === k && inRange(t, rg) && (!mid || t.materialId === mid) && (!zn || (t.zone || "Ichki sklad") === zn) &&
+    (!q || [t.materialName, t.person, t.responsible, t.location].join(" ").toLowerCase().includes(q)));
+}
+function renderReport(k) {
+  const sel = $(`#rep-${k}-mat`), cur = sel.value;
+  sel.innerHTML = `<option value="">Barcha materiallar</option>` + state.materials.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join(""); sel.value = cur;
+  const L = repList(k), tot = sum(L, "totalPrice"), by = {};
+  L.forEach(t => by[t.materialName] = (by[t.materialName] || 0) + parseQty(t.totalPrice));
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+  $(`#${k}Kpis`).innerHTML = kpiHTML([
+    [k === "in" ? "Jami kirim summasi" : "Jami chiqim summasi", fmtMoney(tot), k === "in" ? "text-green" : "text-amber", "💰"],
+    ["Amallar soni", L.length, "", "🧾"], ["O‘rtacha summa", fmtMoney(L.length ? tot / L.length : 0), "text-cyan", "📊"],
+    ["Eng ko‘p material", top ? esc(top[0]) : "—", "text-blue", "🏆"]]);
+  const c = k === "in" ? "text-green" : "text-amber";
+  $(`#${k}RepBody`).innerHTML = L.map(t => `<tr><td>${fmtDate(t.date)}</td><td><strong>${esc(t.materialName)}</strong></td><td>${fmtQty(t.qty)} ${esc(t.unit || "")}</td><td>${fmtMoney(t.price)}</td><td class="${c}"><strong>${fmtMoney(t.totalPrice)}</strong></td><td>${esc(t.person || "—")}</td><td>${esc(t.zone || "Ichki sklad")}<div class="tiny muted">${esc(t.responsible || "—")}</div></td><td>${esc(t.location || "—")}</td></tr>`).join("")
+    + (L.length ? `<tr class="tfoot-row"><td colspan="4">JAMI (${L.length} ta amal)</td><td class="${c}">${fmtMoney(tot)}</td><td colspan="3"></td></tr>` : `<tr><td colspan="8" class="muted" style="text-align:center;padding:22px">Ma’lumot yo‘q</td></tr>`);
+}
+function lineSVG(days, a, b) {
+  const W = 640, H = 230, p = 34, n = days.length, mx = Math.max(1, ...a, ...b);
+  const X = i => p + i * (W - 2*p) / (n - 1), Y = v => H - p - v / mx * (H - 2*p);
+  const P = arr => arr.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const area = arr => `${P(arr)}L${X(n-1)},${H-p}L${X(0)},${H-p}Z`;
+  let g = "";
+  [0, .25, .5, .75, 1].forEach(f => { const y = H - p - f * (H - 2*p); g += `<line x1="${p}" x2="${W-p}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="3" y="${y+3}" fill="#96a8c0" font-size="9">${fmtShort(mx*f)}</text>`; });
+  days.forEach((d, i) => { if (i % 3 === 0) g += `<text x="${X(i)}" y="${H-10}" fill="#96a8c0" font-size="9" text-anchor="middle">${d.slice(8)}.${d.slice(5,7)}</text>`; });
+  const dots = (arr, col) => arr.map((v, i) => v ? `<circle class="fadein" cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${col}"><title>${days[i]}: ${fmtMoney(v)}</title></circle>` : "").join("");
+  const grad = (id, col) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".32"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs>${grad("gIn","#47d9a0")}${grad("gOut","#f5b841")}</defs>${g}
+    <path class="fadein" d="${area(a)}" fill="url(#gIn)"/><path class="fadein" d="${area(b)}" fill="url(#gOut)"/>
+    <path class="draw" pathLength="1" d="${P(a)}" stroke="#47d9a0"/><path class="draw" pathLength="1" d="${P(b)}" stroke="#f5b841"/>${dots(a,"#47d9a0")}${dots(b,"#f5b841")}</svg>
+    <div class="legend"><span><i class="sw" style="background:#47d9a0"></i>Kirim</span><span><i class="sw" style="background:#f5b841"></i>Chiqim</span></div>`;
+}
+function donutHTML() {
+  const g = {}; state.materials.forEach(m => { const k = m.category || "Boshqa"; g[k] = (g[k] || 0) + parseQty(m.stock) * parseQty(m.price); });
+  const e = Object.entries(g).sort((a, b) => b[1] - a[1]), real = e.reduce((a, x) => a + x[1], 0), tot = real || 1; let acc = 0;
+  const stops = e.map(([k, v], i) => { const a = acc / tot * 100; acc += v; return `${COLORS[i % 8]} ${a}% ${acc / tot * 100}%`; }).join(",");
+  return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops || "#2a3a52 0 100%"})"><div><strong>${fmtShort(real)}</strong><span class="tiny muted">so‘m</span></div></div>
+    <div>${e.map(([k, v], i) => `<div class="mini-stat"><span><i class="sw" style="background:${COLORS[i % 8]}"></i>${esc(k)}</span><strong>${Math.round(v / tot * 100)}%</strong></div>`).join("") || `<span class="muted small">Ma’lumot yo‘q</span>`}</div></div>`;
+}
+function renderMatDetail(S) {
+  const s = S.find(x => x.m.id === stSel) || S[0]; if (!s) { $("#stMat").innerHTML = `<div class="muted small">Material yo‘q</div>`; return; }
+  const m = s.m, pct = Math.min(100, Math.round(parseQty(m.stock) / Math.max(1, parseQty(m.min) * 3) * 100)), low = parseQty(m.stock) < parseQty(m.min);
+  $("#stMat").innerHTML = `<div class="grid kpis stagger" style="margin-top:6px">${kpiHTML([
+    ["Hozirgi qoldiq", `${fmtQty(m.stock)} ${esc(m.unit)}`, low ? "text-red" : "text-cyan", "📦"],
+    ["Jami kirim", `${fmtQty(s.inQ)} ${esc(m.unit)}<div class="tiny muted">${fmtMoney(s.inS)}</div>`, "text-green", "↙"],
+    ["Jami chiqim", `${fmtQty(s.outQ)} ${esc(m.unit)}<div class="tiny muted">${fmtMoney(s.outS)}</div>`, "text-amber", "↗"],
+    ["Qoldiq qiymati", fmtMoney(parseQty(m.stock) * parseQty(m.price)), "text-blue", "💰"]])}</div>
+    <div class="tiny muted" style="margin-top:12px">Minimal zaxiraga nisbatan (${fmtQty(m.min)} ${esc(m.unit)}) · ${low ? "⚠️ Kam qolgan" : "✅ Yetarli"}</div>
+    <div class="stock-meter"><i data-w="${pct}" style="background:${low ? "linear-gradient(90deg,#ff6b7b,#f5b841)" : "linear-gradient(90deg,#47d9a0,#4fd6e8)"}"></i></div>
+    <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Sana</th><th>Amal</th><th>Miqdor</th><th>Summa</th><th>Kim bilan</th><th>Oldin → Keyin</th></tr></thead><tbody>${s.ts.slice(0, 15).map(t => `<tr><td>${fmtDate(t.date)}</td><td><span class="badge ${t.type === "in" ? "ok" : "pending"}">${t.type === "in" ? "Kirim" : "Chiqim"}</span></td><td>${fmtQty(t.qty)} ${esc(t.unit || "")}</td><td>${fmtMoney(t.totalPrice)}</td><td>${esc(t.person || "—")}</td><td>${fmtQty(t.before)} → ${fmtQty(t.after)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Bu davrda amal yo‘q</td></tr>`}</tbody></table></div>`;
+}
+function renderStats() {
+  const rg = $("#stRange").value, T = state.transactions.filter(t => inRange(t, rg));
+  const I = T.filter(t => t.type === "in"), O = T.filter(t => t.type === "out"), inS = sum(I, "totalPrice"), outS = sum(O, "totalPrice");
+  $("#stKpis").innerHTML = kpiHTML([["Kirim summasi", fmtMoney(inS), "text-green", "↙"], ["Chiqim summasi", fmtMoney(outS), "text-amber", "↗"],
+    ["Sof farq", fmtMoney(inS - outS), inS >= outS ? "text-cyan" : "text-red", "⚖️"], ["Amallar soni", T.length, "", "🧾"]]);
+  const days = [...Array(14)].map((_, i) => dateKey(Date.now() - (13 - i) * 864e5));
+  const byDay = type => days.map(d => sum(state.transactions.filter(t => t.type === type && dateKey(t.date) === d), "totalPrice"));
+  $("#stLine").innerHTML = lineSVG(days, byDay("in"), byDay("out"));
+  $("#stDonut").innerHTML = donutHTML();
+  const S = matStats(T), mx = Math.max(1, ...S.map(s => Math.max(s.inS, s.outS)));
+  $("#stBars").innerHTML = S.map(s => `<div class="bar-row"><div><strong>${esc(s.m.name)}</strong><div class="tiny muted">${s.n} ta amal</div></div><div class="bar-track"><div class="bar b-in" data-w="${s.inS / mx * 100}"></div><div class="bar b-out" data-w="${s.outS / mx * 100}"></div></div><div class="tiny"><span class="text-green">${fmtMoney(s.inS)}</span><br><span class="text-amber">${fmtMoney(s.outS)}</span></div></div>`).join("") || `<div class="muted small">Material yo‘q</div>`;
+  if (!stSel && state.materials[0]) stSel = state.materials[0].id;
+  $("#stChips").innerHTML = state.materials.map(m => `<button class="chip ${m.id === stSel ? "on" : ""}" onclick="stSel='${m.id}';renderStats()">📦 ${esc(m.name)}</button>`).join("");
+  renderMatDetail(S);
+  requestAnimationFrame(() => requestAnimationFrame(() => $$("#page-stats [data-w]").forEach(b => b.style[b.tagName === "I" ? "width" : "width"] = b.dataset.w + "%")));
+}
+function renderReports() {
+  if (!state.materials.length) {
+    $("#materialMenuCards").innerHTML = `<div class="card pad small muted" style="grid-column:1/-1">Baza hozircha bo‘sh. <b>Kirim</b> bo‘limida mahsulot nomini yozib birinchi kirimni kiriting — u avtomatik bazaga va qoldiqqa qo‘shiladi.</div>`;
+    $("#inventoryBody").innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;padding:26px">Baza bo‘sh</td></tr>`;
+  }
+  renderReport("in"); renderReport("out"); renderStats();
+  const low = state.materials.filter(m => parseQty(m.stock) < parseQty(m.min)).length;
+  countUp($("#kpiAll"), state.materials.length, v => Math.round(v));
+  countUp($("#kpiLow"), low, v => Math.round(v));
+  countUp($("#kpiPrarab"), state.requests.filter(r => r.status === "pending").length, v => Math.round(v));
+  countUp($("#kpiValue"), state.materials.reduce((s, m) => s + parseQty(m.stock) * parseQty(m.price), 0), fmtMoney);
+}
+["in", "out"].forEach(k => {
+  ["q", "mat", "range", "zone"].forEach(s => { const el = $(`#rep-${k}-${s}`); el.oninput = el.onchange = () => renderReport(k); });
+  $(`#rep-${k}-csv`).onclick = () => downloadCSV(`qarshi-city-${k === "in" ? "kirim" : "chiqim"}.csv`, ["Sana", "Material", "Miqdor", "Birlik", "Narx", "Summa", "Kim", "Hudud", "Javobgar", "Joy/Hujjat"],
+    repList(k).map(t => [fmtDate(t.date), t.materialName, t.qty, t.unit, t.price, t.totalPrice, t.person, t.zone, t.responsible, t.location]));
+  $(`#rep-${k}-xl`).onclick = saveExcelAlways;
+});
+$("#stRange").onchange = renderStats; $("#stXl").onclick = saveExcelAlways;
+document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(".card"); if (c) { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); } });
+
+/* ---- Kuchaytirilgan Excel (SpreadsheetML: stil + formula + alohida varaqlar) ---- */
+function mkSheet(name, headers, rows, o = {}) {
+  const nm = String(name).replace(/[\\/?*[\]:]/g, "_").slice(0, 31), W = o.widths || [];
+  const cs = (v, st = "total") => `<Cell ss:StyleID="${st}"><Data ss:Type="String">${xmlEsc(v)}</Data></Cell>`;
+  const cols = headers.map((h, i) => `<Column ss:Width="${W[i] || 120}"/>`).join("");
+  const H = `<Row ss:Height="28">${headers.map(h => cs(h, o.hs || "hdr")).join("")}</Row>`;
+  const R = rows.map((r, i) => `<Row ss:Height="20">${r.map(v => { const n = typeof v === "number" && Number.isFinite(v); return `<Cell ss:StyleID="${n ? "num" : (i % 2 ? "zebra" : "cell")}"><Data ss:Type="${n ? "Number" : "String"}">${xmlEsc(v)}</Data></Cell>`; }).join("")}</Row>`).join("");
+  let T = "", n = rows.length + 1;
+  if (o.sum && rows.length) T += `<Row ss:Height="24">${headers.map((h, i) => o.sum.includes(i)
+    ? `<Cell ss:StyleID="totnum" ss:Formula="=SUM(R2C${i+1}:R${n}C${i+1})"><Data ss:Type="Number">${rows.reduce((a, r) => a + (Number(r[i]) || 0), 0)}</Data></Cell>` : cs(i === 0 ? "JAMI" : "")).join("")}</Row>`;
+  if (o.split && rows.length) [["Jami kirim", "▲ Kirim"], ["Jami chiqim", "▼ Chiqim"]].forEach(([l, key]) => {
+    const v = rows.filter(r => r[1] === key).reduce((a, r) => a + r[5], 0);
+    T += `<Row ss:Height="22">${headers.map((h, i) => i === 0 ? cs(l) : i === 5 ? `<Cell ss:StyleID="totnum" ss:Formula="${xmlEsc(`=SUMIF(R2C2:R${n}C2,"${key}",R2C6:R${n}C6)`)}"><Data ss:Type="Number">${v}</Data></Cell>` : cs("")).join("")}</Row>`; });
+  return `<Worksheet ss:Name="${xmlEsc(nm)}"><Table>${cols}${H}${R}${T}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>`;
+}
+function xlStatSheet() {
+  const S = matStats(state.transactions);
+  const a = mkSheet("Statistika", ["Material", "Kategoriya", "Hudud", "Qoldiq", "Birlik", "Jami kirim (miqdor)", "Jami chiqim (miqdor)", "Kirim summasi", "Chiqim summasi", "Farq (kirim−chiqim)", "Amallar"],
+    S.map(s => [s.m.name, s.m.category || "", s.m.zone || "", parseQty(s.m.stock), s.m.unit || "", s.inQ, s.outQ, s.inS, s.outS, s.inS - s.outS, s.n]), { sum: [7, 8, 9, 10], widths: [160, 110, 100, 80, 80, 120, 120, 120, 120, 130, 80] });
+  const per = [["Bugun (24 soat)", "day"], ["1 hafta", "week"], ["1 oy", "month"], ["1 yil", "year"], ["Barchasi", "all"]].map(([l, r]) => {
+    const x = state.transactions.filter(t => inRange(t, r)), i = sum(x.filter(t => t.type === "in"), "totalPrice"), o = sum(x.filter(t => t.type === "out"), "totalPrice"); return [l, i, o, i - o, x.length]; });
+  return a + mkSheet("Davr_Hisobot", ["Davr", "Kirim summasi", "Chiqim summasi", "Farq", "Amallar soni"], per, { widths: [150, 130, 130, 130, 100] });
+}
+function xlTxSheet(k) {
+  const L = state.transactions.filter(t => t.type === k);
+  return mkSheet(k === "in" ? "Kirim" : "Chiqim", ["Sana", "Material", "Miqdor", "Birlik", "Narx (1 birlik)", "Summa", k === "in" ? "Kimdan" : "Kim oldi", "Hudud", "Javobgar", k === "in" ? "Hujjat" : "Joy", "Oldin", "Keyin"],
+    L.map(t => [fmtDate(t.date), t.materialName, parseQty(t.qty), t.unit || "", parseQty(t.price), parseQty(t.totalPrice), t.person || "", t.zone || "", t.responsible || "", t.location || "", parseQty(t.before), parseQty(t.after)]),
+    { sum: [5], hs: k === "in" ? "hdrIn" : "hdrOut", widths: [130, 150, 80, 70, 100, 110, 130, 100, 130, 110, 70, 70] });
+}
+function xlMatSheets() {
+  return state.materials.map((m, i) => {
+    const L = state.transactions.filter(t => t.materialId === m.id || t.materialName === m.name).slice().reverse();
+    return mkSheet(`M${i + 1}_${m.name}`, ["Sana", "Amal", "Miqdor", "Birlik", "Narx", "Summa", "Kimdan / Kim oldi", "Hudud", "Javobgar", "Oldin", "Keyin"],
+      L.map(t => [fmtDate(t.date), t.type === "in" ? "▲ Kirim" : "▼ Chiqim", parseQty(t.qty), t.unit || "", parseQty(t.price), parseQty(t.totalPrice), t.person || "", t.zone || "", t.responsible || "", parseQty(t.before), parseQty(t.after)]),
+      { split: true, hs: "hdrMat", widths: [130, 90, 80, 70, 90, 110, 140, 100, 130, 70, 70] });
+  }).join("");
+}
+
+$("#wipeAllBtn").onclick = async () => {
+  if (!confirm("DIQQAT! Barcha materiallar, kirim, chiqim, tarix, audit, zayavka va Excel kunlari butunlay o‘chiriladi (bulutdan ham). Davom etasizmi?")) return;
+  state.materials = []; state.transactions = []; state.audit = []; state.requests = []; state.dailySnapshots = {};
+  await replaceAllIDB(state);
+  ["qc4_daily_snaps", "qc4_last_excel", "qc_last_resp"].forEach(k => localStorage.removeItem(k));
+  try { await fetch(`${FIREBASE_DB_URL}/sklad_v4.json`, { method: "DELETE" }); lastSyncTs = Date.now(); setSyncBadge("Online Sync · Jamoa", true); } catch { setSyncBadge("Offline", false); }
+  $("#lastExcelInfo").textContent = "Oxirgi Excel: hali yo‘q";
+  await refreshData(false); syncFormFromMat("in"); syncFormFromMat("out");
+  toast("Hammasi tozalandi. Tizim bo‘sh.", "success");
+};
+(async function init(){
+  updateSheetsBadge(); await openDB();
+  try { state.dailySnapshots = JSON.parse(localStorage.getItem("qc4_daily_snaps")||"{}"); } catch { state.dailySnapshots = {}; }
+  state.materials = await getAllIDB("materials"); state.transactions = await getAllIDB("transactions"); state.audit = await getAllIDB("audit"); state.requests = await getAllIDB("requests");
+  updateRespDatalist(); renderAll(); renderLastExcelInfo(); fillDefaultResponsible(); syncFormFromMat("in"); syncFormFromMat("out");
+  if (localStorage.getItem("qc_session")==="1") { $("#loginScreen").classList.add("hidden"); $("#appShell").classList.remove("hidden"); await cloudPull(true); syncTimer = setInterval(() => cloudPull(false), 8000); }
+})();
+</script>
+</body>
+</html>
